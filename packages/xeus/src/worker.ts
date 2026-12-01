@@ -205,28 +205,15 @@ export abstract class EmpackedXeusRemoteKernel extends XeusRemoteKernelBase {
   }
 
   /**
-   * Initialize the interpreter if needed
+   * Initialize the interpreter if needed. Nothing to do here: kernels start
+   * their interpreter themselves when they are created (xeus-python starts
+   * Python then), the file system is filled at this point.
    * @param options
    */
   protected async initializeInterpreter(
     options: IEmpackXeusWorkerKernel.IOptions
   ) {
-    if (this.Module.FS === undefined) {
-      // Return early, we've already warned earlier
-      return;
-    }
-
-    // Start Python, if it's xeus-python (pyjs >= 6: the file system holds the
-    // environment, `startPython` starts the interpreter with pyjs in it)
-    if (options.kernelSpec.name === 'xpython') {
-      if (!this._pythonVersion) {
-        throw new Error('Python is not installed, cannot start Python!');
-      }
-
-      this.logger.log('Starting Python');
-
-      this.Module.startPython({ env: { PYTHONHOME: this._prefix } });
-    }
+    // no kernel specific step
   }
 
   /**
