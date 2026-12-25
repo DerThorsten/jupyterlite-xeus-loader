@@ -16,6 +16,7 @@ import { IKernelSpecs } from '@jupyterlite/services';
 
 import {
   WebWorkerKernel,
+  getThreadOptions,
   waitForServiceWorkerControl
 } from '@jupyterlite/xeus';
 
@@ -126,8 +127,10 @@ async function loadKernelSpecsAsync(): Promise<
   );
 }
 
+const KERNEL_PLUGIN_ID = '@jupyterlite/xeus-kernel:register';
+
 const kernelPlugin: JupyterFrontEndPlugin<void> = {
-  id: '@jupyterlite/xeus-kernel:register',
+  id: KERNEL_PLUGIN_ID,
   autoStart: true,
   requires: [IKernelSpecs],
   optional: [IServiceWorkerManager, IEmpackEnvMetaFile, ILoggerRegistry],
@@ -139,6 +142,14 @@ const kernelPlugin: JupyterFrontEndPlugin<void> = {
     loggerRegistry?: ILoggerRegistry
   ): void => {
     const contentsManager = app.serviceManager.contents;
+
+    // Read once, at page load: every kernel of the page gets the same, restarts included.
+    const threadOptions = getThreadOptions(
+      JSON.parse(PageConfig.getOption('litePluginSettings') || '{}')[
+        KERNEL_PLUGIN_ID
+      ] ?? {},
+      window.location.search
+    );
 
     const registerKernelSpecs = (
       kernels: { item: IKernelListItem; spec: any }[]
@@ -210,7 +221,8 @@ const kernelPlugin: JupyterFrontEndPlugin<void> = {
               mountDrive,
               kernelSpec: spec,
               empackEnvMetaLink: link,
-              browsingContextId: serviceWorker?.browsingContextId || ''
+              browsingContextId: serviceWorker?.browsingContextId || '',
+              threadOptions
             });
           }
         });

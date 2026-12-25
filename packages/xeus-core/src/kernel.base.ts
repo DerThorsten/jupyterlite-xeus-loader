@@ -15,6 +15,7 @@ import type { IKernel } from '@jupyterlite/services';
 import { DriveContentsProcessor } from '@jupyterlite/services';
 
 import type { IXeusWorkerKernel } from './interfaces';
+import type { IThreadOptions } from './thread-options';
 
 /**
  * Compiled kernel wasm modules, shared by all kernels of this page.
@@ -79,6 +80,7 @@ export abstract class WebWorkerKernelBase implements IKernel {
       mountDrive: options.mountDrive,
       kernelSpec: options.kernelSpec,
       browsingContextId: options.browsingContextId,
+      threadOptions: options.threadOptions,
       ...extraInitOptions
     };
 
@@ -327,5 +329,6 @@ export namespace WebWorkerKernelBase {
     mountDrive: boolean;
     kernelSpec: any;
     browsingContextId: string;
+    threadOptions?: IThreadOptions;
   }
 }
