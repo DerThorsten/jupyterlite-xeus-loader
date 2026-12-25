@@ -14,6 +14,8 @@ import type {
   IWorkerKernel
 } from '@jupyterlite/services';
 
+import type { IThreadOptions } from './thread-options';
+
 /**
  * An interface for Xeus workers.
  */
@@ -131,5 +133,9 @@ export namespace IXeusWorkerKernel {
      * worker of the same kernel. Instantiating it skips the compilation.
      */
     wasmModule?: any;
+    /**
+     * Options set on the Emscripten Module before it is instantiated.
+     */
+    threadOptions?: IThreadOptions;
   }
 }

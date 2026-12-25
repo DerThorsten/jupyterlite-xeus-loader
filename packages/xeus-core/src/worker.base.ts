@@ -184,7 +184,10 @@ export abstract class XeusRemoteKernelBase {
     globalThis.toplevel_promise = null;
     globalThis.toplevel_promise_py_proxy = null;
 
-    this.Module = await this.initializeModule(options);
+    this.Module = {
+      ...(await this.initializeModule(options)),
+      ...options.threadOptions
+    };
     this.Module = await createXeusModule(this.Module);
 
     try {

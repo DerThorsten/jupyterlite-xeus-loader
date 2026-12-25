@@ -40,6 +40,33 @@ Or with `pip`:
 pip install jupyterlite-xeus
 ```
 
+## Threads
+
+Kernels built with threads (the `pthreads` flavor of emscripten-forge) make their web workers, one per thread, when they start; the pool cannot grow. Two options set its size and the number of cores the kernel reports:
+
+- `pthreadPoolSize`: the most threads that can run at the same time. The default is the kernel's (4), the maximum is 32: every thread is a web worker that uses memory even when idle.
+- `numLogicalCores`: what e.g. `os.cpu_count()` returns, which many libraries use to choose their number of threads. The default is half the pool, at most the cores of the machine. It is limited to the size of the pool.
+
+Set them for a site in `jupyter-lite.json`:
+
+```json
+{
+  "jupyter-lite-schema-version": 0,
+  "jupyter-config-data": {
+    "litePluginSettings": {
+      "@jupyterlite/xeus-kernel:register": {
+        "pthreadPoolSize": 8,
+        "numLogicalCores": 4
+      }
+    }
+  }
+}
+```
+
+Query parameters of the page override the site: `lab/index.html?path=notebook.ipynb&pthreadPoolSize=8&numLogicalCores=4`.
+
+Values that are not positive integers are ignored, with a warning in the browser console. The options are read when the page loads and apply to every xeus kernel started from it. Restarting a kernel keeps them; to change them, load the page with another URL. Threads need a [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) page; kernels without threads ignore the options.
+
 ## Documentation
 
 Learn more about `jupyterlite-xeus` and test our live demo on https://jupyterlite-xeus.readthedocs.io
